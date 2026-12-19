@@ -62,6 +62,13 @@ describe('daily spotlight', () => {
     }
   })
 
+  it('keeps untranslated installer placeholders out of published quick starts', async () => {
+    const en = { ...guide.en, steps: ['Download Atlas-版本号-x64-setup.exe', ...guide.en.steps.slice(1)] }
+    const edition = await createEdition(repo, readme, date, async () => JSON.stringify({ ...guide, en }))
+    assert.equal(edition.generatedBy, 'readme')
+    assert.doesNotMatch(edition.guide.en.steps[0], /版本号/)
+  })
+
   it('skips a finished day before lookup or billing', async () => {
     const entry = await sample()
     const unexpected = async () => assert.fail('unexpected work')
