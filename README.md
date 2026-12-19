@@ -300,6 +300,17 @@ DAILY_ENRICH_LIMIT=30               # optional — max items enriched per cron r
 MAX_DAILY_AI_COST_USD=1.00          # cap the conservative full-run AI estimate
 ```
 
+### Optional Ko-fi tips
+
+Connect PayPal or Stripe in [Ko-fi payment settings](https://ko-fi.com/settings?tab=payment).
+Verify that your public page shows the intended recipient and accepts one-time tips.
+Set `KOFI_PAGE_URL` to that public page (`https://ko-fi.com/<username>`) in Vercel Production and redeploy.
+Use only the public link, without tracking parameters. No payment credentials or webhooks are needed.
+
+The header, homepage and weekly digest link directly to Ko-fi. A blank or malformed
+setting hides the links. Check the destination in both languages before sharing.
+To disable tips, remove the setting and redeploy.
+
 ---
 
 ## Commands

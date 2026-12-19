@@ -9,6 +9,7 @@ import { ScorePill } from '@/components/ui/ScorePill'
 import { HnPrefixBadge } from '@/components/ui/HnPrefixBadge'
 import { formatRelativeDate } from '@/lib/utils'
 import { SiteHeader } from '@/components/SiteHeader'
+import { KoFiSupport } from '@/components/KoFiSupport'
 import { SubscribeForm } from '@/components/SubscribeForm'
 import { TranslatedText } from '@/components/TranslatedText'
 import { T } from '@/components/T'
@@ -174,6 +175,7 @@ export default async function DigestPage() {
             />
           ))}
         </div>
+        <KoFiSupport />
       </main>
 
       {/* ── Footer ─────────────────────────────────────────────────────────── */}
