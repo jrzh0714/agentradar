@@ -7,6 +7,7 @@ import { formatCount, formatRelativeDate } from '@/lib/utils'
 import { ItemSection } from '@/components/ItemSection'
 import { ScrollToTop } from '@/components/ScrollToTop'
 import { SiteHeader } from '@/components/SiteHeader'
+import { KoFiSupport } from '@/components/KoFiSupport'
 import { TranslatedText } from '@/components/TranslatedText'
 import { T } from '@/components/T'
 import { AiNews } from '@/components/AiNews'
@@ -225,6 +226,7 @@ export default async function HomePage() {
           />
 
         </div>
+        <KoFiSupport />
       </main>
 
       {/* ── Footer ─────────────────────────────────────────────────────────── */}

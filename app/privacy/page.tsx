@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { isWaitlistEnabled } from '@/lib/waitlist'
+import { koFiPage } from '@/lib/kofi'
 import { SOCIAL_IMAGE } from '@/lib/site'
 
 export const metadata: Metadata = {
@@ -33,6 +34,12 @@ export default function PrivacyPage() {
       </Link>
       <h1 className="mt-8 text-3xl font-semibold text-zinc-100">Privacy notice</h1>
       <div className="mt-8 space-y-5 text-sm leading-7 text-zinc-400">
+        {koFiPage() && (
+          <p>
+            Support links open Ko-fi in a new tab. Ko-fi and its payment processors handle
+            tips under their own privacy policies. This site does not collect card details.
+          </p>
+        )}
         {waitlistEnabled ? (
           <p>
             Digest waitlist collection is currently enabled. If you submit the form,

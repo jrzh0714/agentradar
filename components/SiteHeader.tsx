@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { RadarMark } from '@/components/RadarMark'
+import { KoFiSupport } from '@/components/KoFiSupport'
 import { LanguageToggle } from '@/components/LanguageToggle'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { TranslatedText } from '@/components/TranslatedText'
@@ -42,7 +43,8 @@ export function SiteHeader({ active }: { active?: Section }) {
           ))}
         </nav>
 
-        <div className="col-start-2 row-start-1 flex items-center justify-end gap-2 md:col-start-3">
+        <div className="col-start-2 row-start-1 flex items-center justify-end gap-1 min-[360px]:gap-2 md:col-start-3">
+          <KoFiSupport compact />
           <LanguageToggle />
           <ThemeToggle />
         </div>
