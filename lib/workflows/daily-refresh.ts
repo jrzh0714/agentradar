@@ -5,6 +5,8 @@
  * Next.js Server / API Route context (no CLI side-effects, no dotenv, no
  * ws polyfill — Next.js handles all of that in its runtime).
  */
+import { recentWindow } from '@/lib/product/content-policy'
+import { isNewsStory } from '@/lib/product/discovery'
 import { fetchGithubItems } from '@/lib/ingestion/github'
 import { fetchHnItems } from '@/lib/ingestion/hn'
 import { fetchRssItems } from '@/lib/ingestion/rss'
@@ -25,6 +27,7 @@ import {
 import { runTrendSnapshot, runTrendFlagUpdate } from '@/lib/workflows/trend-detection'
 import { runReclassification } from '@/lib/workflows/reclassification'
 import { runDataQualityCheck } from '@/lib/workflows/data-quality'
+import { runSpotlight } from '@/lib/workflows/spotlight'
 import { runDigestSummaries } from '@/lib/workflows/digest-summaries'
 import { runTranslation } from '@/lib/workflows/translation'
 import type { CostEstimate } from '@/lib/workflows/cost-estimation'
@@ -63,6 +66,7 @@ export interface RefreshResult {
   rankedCount: number
   trendingCount: number
   translatedCount: number
+  spotlight: string
   digestSummariesGenerated: number
   anomaliesFound: number
   estimatedCost: CostEstimate | null
@@ -173,15 +177,29 @@ async function runTitleCleanup(): Promise<number> {
 
 // ── Phase 2: Enrichment ───────────────────────────────────────────────────────
 
-async function fetchPendingItems(limit: number): Promise<Item[]> {
-  const supabase = createServerClient()
-  const query = supabase
-    .from('items')
-    .select('*')
-    .or('status.eq.new,ai_summary.is.null')
-  const { data, error } = await orderItemsForStablePagination(query).limit(limit)
-  if (error) throw new Error(`Failed to fetch pending items: ${error.message}`)
-  return (data ?? []) as Item[]
+// Reserve up to one third of the existing budget for new publisher stories.
+// Keep the original FIFO queue for remaining slots, including unused news slots.
+export async function fetchPendingItems(limit: number, supabase = createServerClient(), now = new Date()): Promise<Item[]> {
+  const window = recentWindow(now)
+  const queue = supabase.from('items').select('*').or('status.eq.new,ai_summary.is.null')
+  const [pending, news] = await Promise.all([
+    orderItemsForStablePagination(queue).limit(limit),
+    supabase.from('items').select('id,title,url,source,status,ai_category,ai_relevance_score')
+      .eq('status', 'new').eq('source', 'rss')
+      .gte('published_at', window.since).lte('published_at', window.until)
+      .gte('created_at', window.since)
+      .order('published_at', { ascending: false }).order('id').limit(60),
+  ])
+  if (pending.error) throw new Error(`Failed to fetch pending items: ${pending.error.message}`)
+  const backlog = (pending.data ?? []) as Item[]
+  const ids = (news.data ?? []).filter(isNewsStory).slice(0, Math.floor(limit / 3)).map(item => item.id)
+  if (!ids.length) return backlog
+  const priority = await supabase.from('items').select('*').in('id', ids).eq('status', 'new')
+    .order('published_at', { ascending: false }).order('id')
+  if (priority.error) return backlog
+  const selected = (priority.data ?? []) as Item[]
+  const seen = new Set(selected.map(item => item.id))
+  return [...selected, ...backlog.filter(item => !seen.has(item.id))].slice(0, limit)
 }
 
 async function saveEnrichment(itemId: string, update: ItemEnrichmentUpdate): Promise<void> {
@@ -313,7 +331,7 @@ async function runRanking(): Promise<number> {
  * Run the full daily refresh pipeline (11 phases):
  *   1. Ingest from GitHub, HN, and RSS (concurrent)
  *   2. Title cleanup — fix blank/placeholder titles before enrichment
- *   3. Cost guard — fail closed before paid AI work
+ *   3. Cost guard — fail closed before paid AI work, then publish the spotlight
  *   4. Trend snapshot (every three days — skips newer snapshots)
  *   5. Enrichment — sequential with rate-limit delay, capped at limit
  *   6. Re-classification — re-categorize items post-enrichment
@@ -332,6 +350,7 @@ export async function runDailyRefresh(
   let ingestionCounts: IngestionCounts = { github: 0, hn: 0, rss: 0 }
   let titleFixedCount = 0
   let estimatedCost: CostEstimate | null = null
+  let spotlight = 'skipped'
 
   try {
     // 1. Ingestion
@@ -344,6 +363,13 @@ export async function runDailyRefresh(
     estimatedCost = await estimatePipelineCost(enrichLimit)
     const maxDailyAiCostUsd = parseDailyAiBudget(process.env.MAX_DAILY_AI_COST_USD)
     assertWithinDailyAiBudget(estimatedCost.estimatedUsd, maxDailyAiCostUsd)
+
+    // Generate once under the existing cron lease, before a provider outage
+    // or a full enrichment queue can prevent the day's edition from running.
+    spotlight = await runSpotlight().catch(() => {
+      console.error('[daily-refresh] Spotlight failed. Keeping the previous edition.')
+      return 'failed'
+    })
 
     // 4. Trend snapshot (every three days — skips newer snapshots)
     await runTrendSnapshot().catch((err) =>
@@ -364,6 +390,7 @@ export async function runDailyRefresh(
         rankedCount: 0,
         trendingCount: 0,
         translatedCount: 0,
+        spotlight,
         digestSummariesGenerated: 0,
         anomaliesFound: 0,
         estimatedCost,
@@ -408,6 +435,7 @@ export async function runDailyRefresh(
       rankedCount,
       trendingCount,
       translatedCount,
+      spotlight,
       digestSummariesGenerated,
       anomaliesFound: healthReport
         ? Object.values(healthReport.anomalies).reduce<number>(
@@ -433,6 +461,7 @@ export async function runDailyRefresh(
       rankedCount: 0,
       trendingCount: 0,
       translatedCount: 0,
+      spotlight,
       digestSummariesGenerated: 0,
       anomaliesFound: 0,
       estimatedCost,

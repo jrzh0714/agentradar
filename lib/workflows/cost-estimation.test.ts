@@ -34,15 +34,16 @@ describe('computeCostEstimate', () => {
     assert.equal(r.willProcess, 30)
   })
 
-  it('includes enrichment, reclassification, translation, and digest worst cases', () => {
+  it('includes enrichment, reclassification, translation, spotlight and digest worst cases', () => {
     const r = computeCostEstimate(5, 150, TEST_RATES)
     assert.deepEqual(r.breakdown, {
       enrichmentUsd: 0.05,
       reclassificationUsd: 0.1,
       translationUsd: 0.04,
       digestSummariesUsd: 0.039,
+      spotlightUsd: 0.04,
     })
-    assert.equal(r.estimatedUsd, 0.229)
+    assert.equal(r.estimatedUsd, 0.269)
     assert.deepEqual(r.assumptions, {
       reclassificationItems: MAX_RECLASSIFICATION_ITEMS,
       translationItems: MAX_TRANSLATION_ITEMS,
@@ -52,13 +53,19 @@ describe('computeCostEstimate', () => {
 
   it('still reserves follow-on phase cost when no enrichment is pending', () => {
     const r = computeCostEstimate(0, 150, TEST_RATES)
-    assert.equal(r.estimatedUsd, 0.179)
+    assert.equal(r.estimatedUsd, 0.219)
     assert.equal(r.willProcess, 0)
   })
 
   it('returns ratePerItem unchanged', () => {
     const r = computeCostEstimate(10, 150, TEST_RATES)
     assert.equal(r.ratePerItem, TEST_RATES.enrichmentItemUsd)
+  })
+
+  it('reserves a spotlight call within a quarter-dollar budget at the default batch size', () => {
+    const r = computeCostEstimate(100, 30, MODEL_RATES['gpt-5.4-nano-2026-03-17'])
+    assert.equal(r.breakdown.spotlightUsd, 0.02)
+    assert.equal(r.estimatedUsd, 0.249)
   })
 
   it('mock work remains free across every phase', () => {

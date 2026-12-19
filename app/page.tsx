@@ -9,48 +9,52 @@ import { ScrollToTop } from '@/components/ScrollToTop'
 import { SiteHeader } from '@/components/SiteHeader'
 import { TranslatedText } from '@/components/TranslatedText'
 import { T } from '@/components/T'
+import { AiNews } from '@/components/AiNews'
+import { selectNews, FALLBACK_REPO } from '@/lib/product/discovery'
+import { getSpotlight } from '@/lib/db/spotlight'
+import { getGrowingRepos } from '@/lib/db/rising'
 import { TrendingSection } from '@/components/TrendingSection'
 import { RefreshNotice } from '@/components/RefreshNotice'
 import { DiscoverySearch } from '@/components/DiscoverySearch'
+import { ProjectSpotlight } from '@/components/ProjectSpotlight'
 import {
   getTopPicks,
   getLatestHighSignal,
   getAiNews,
   getAgentTools,
   getWeeklyHighlights,
-  getTrendingItems,
   getHomepageStats,
 } from '@/lib/db/homepage'
 
 export default async function HomePage() {
   // Fetch all sections in parallel — single round-trip latency.
-  const [topPicks, aiNewsRaw, latestRaw, agentToolsRaw, weeklyHighlights, trendingRaw, stats] =
+  const [picks, aiNewsRaw, latestRaw, agentToolsRaw, weeklyHighlights, growing, stats, spotlight] =
     await Promise.all([
       getTopPicks(),
       getAiNews(),
       getLatestHighSignal(),
       getAgentTools(28),
       getWeeklyHighlights(),
-      getTrendingItems(8),
+      getGrowingRepos(),
       getHomepageStats(),
+      getSpotlight(),
     ])
 
   // ── In-memory deduplication ───────────────────────────────────────────────
-  const seenIds = new Set(topPicks.slice(0, 3).map((i) => i.id))
-
-  const aiNews = aiNewsRaw.filter((i) => !seenIds.has(i.id)).slice(0, 8)
-  aiNews.forEach((i) => seenIds.add(i.id))
-
-  const latestSignal = latestRaw.filter((i) => !seenIds.has(i.id)).slice(0, 8)
-  latestSignal.forEach((i) => seenIds.add(i.id))
-
-  const agentTools = agentToolsRaw.filter((i) => !seenIds.has(i.id)).slice(0, 8)
-
-  // Trending: standalone fetch, no dedup needed (they can overlap — that's fine)
-  const trending = trendingRaw.filter((i) => !seenIds.has(i.id)).slice(0, 5)
-
-  // Never substitute evergreen picks under a time-bound heading.
-  const highlights = weeklyHighlights
+  const featured = spotlight?.repository.toLowerCase() ?? FALLBACK_REPO
+  const trending = growing.filter(item => item.title.toLowerCase() !== featured).slice(0, 5)
+  const seenIds = new Set(trending.map(item => item.id))
+  for (const item of [...picks, ...weeklyHighlights, ...agentToolsRaw, ...latestRaw]) {
+    if (item.title.toLowerCase() === featured) seenIds.add(item.id)
+  }
+  const topPicks = picks.filter(item => !seenIds.has(item.id)).slice(0, 3)
+  topPicks.forEach(item => seenIds.add(item.id))
+  const aiNews = selectNews(aiNewsRaw, 10)
+  aiNews.forEach(item => seenIds.add(item.id))
+  const highlights = weeklyHighlights.filter(item => !seenIds.has(item.id)).slice(0, 6)
+  highlights.forEach(item => seenIds.add(item.id))
+  const latestSignal = latestRaw.filter(item => !seenIds.has(item.id)).slice(0, 8)
+  const agentTools = agentToolsRaw.filter(item => !seenIds.has(item.id)).slice(0, 8)
 
   return (
     <div className="flex min-h-screen flex-col bg-zinc-950">
@@ -59,7 +63,7 @@ export default async function HomePage() {
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-6">
         {/* ── Hero ───────────────────────────────────────────────────────────── */}
-        <section className="grid gap-8 border-b border-zinc-800 py-8 sm:py-12 lg:grid-cols-[1.6fr_1fr] lg:items-center lg:gap-14">
+        <section className="grid grid-cols-1 gap-5 py-8 sm:py-10 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-14">
           <div>
             <div className="mb-4 flex flex-wrap items-center gap-2">
               <span className="hero-kicker"><TranslatedText en="A field guide for AI builders" zh="AI 开发者的工具指南" /></span>
@@ -70,58 +74,39 @@ export default async function HomePage() {
               )}
             </div>
 
-            <h1 className="mb-4 max-w-xl text-4xl font-semibold leading-[1.08] tracking-[-0.045em] text-zinc-100 sm:text-5xl lg:text-6xl">
+            <h1 className="mb-3 text-4xl font-semibold leading-[1.08] tracking-[-0.045em] text-zinc-100 sm:text-5xl">
               <T k="home.headline" />
             </h1>
 
-            <p className="mb-4 max-w-2xl font-description text-base leading-relaxed text-zinc-300 sm:text-lg">
+            <p className="max-w-lg font-description text-base leading-relaxed text-zinc-400">
               <T k="home.tagline" />
             </p>
-
+          </div>
+          <div>
             <DiscoverySearch />
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-zinc-500">
               <Link href="#briefing" className="inline-flex min-h-8 items-center gap-2 underline-offset-4 hover:underline"><T k="home.read_picks" /><span aria-hidden="true">↓</span></Link>
+              <Link href="#news" className="topic-link"><TranslatedText en="AI news" zh="AI 新闻" /></Link>
               <Link href="/search?collection=agents&q=mcp" className="topic-link">MCP</Link>
               <Link href="/search?collection=agents&category=Code+Agents" className="topic-link"><TranslatedText en="Coding agents" zh="代码 Agent" /></Link>
               <Link href="/search?q=rag" className="topic-link">RAG</Link>
             </div>
           </div>
-          <aside className="hidden rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6 lg:block">
-            <p className="hero-kicker mb-4"><TranslatedText en="Less noise. More context." zh="减少噪音，增加上下文。" /></p>
-            {[
-              ['01', 'Discover a useful tool', '发现实用工具', 'Find projects by the task you need to solve.', '按实际需求寻找项目。'],
-              ['02', 'Understand the tradeoffs', '理解取舍', 'Read a concise brief, then check the source.', '先读简报，再核对原始来源。'],
-              ['03', 'Decide what to try', '决定试用方向', 'Evaluate fit before adding another dependency.', '引入依赖前先评估适用性。'],
-            ].map(([n, title, zhTitle, desc, zhDesc]) => <div key={n} className="flex gap-4 border-t border-zinc-800 py-4 last:pb-0"><span className="pt-0.5 font-mono text-xs text-zinc-500">{n}</span><div><p className="text-sm font-medium text-zinc-200"><TranslatedText en={title} zh={zhTitle} /></p><p className="mt-1 text-sm leading-relaxed text-zinc-500"><TranslatedText en={desc} zh={zhDesc} /></p></div></div>)}
-          </aside>
         </section>
+
+        <ProjectSpotlight edition={spotlight} fallbackRepo={FALLBACK_REPO} />
 
         <div className="py-4"><RefreshNotice /></div>
         <div id="briefing" className="scroll-mt-28 pb-10">
           <ItemSection title={<T k="section.top_picks" />} description={<T k="section.top_picks_desc" />}
-            items={topPicks.slice(0, 3)} columns={3} viewAllHref="/search"
+            items={topPicks} columns={3} viewAllHref="/search"
             emptyMessage={<T k="section.empty_top_picks" />} />
         </div>
 
-        {/* ── Trending Now ───────────────────────────────────────────────────── */}
-        <section className="border-t border-zinc-800 py-8">
-          <div className="mb-4 flex items-center gap-3">
-            <span className="inline-block h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-400" />
-            <h2 className="text-xl font-semibold tracking-tight text-zinc-100">
-              <T k="home.trending_now" />
-            </h2>
-            {trending.length > 0 && (
-              <span className="rounded-full border border-zinc-800 px-2 py-0.5 text-xs tabular-nums text-zinc-500">
-                {trending.length}
-              </span>
-            )}
-          </div>
-          <p className="mb-3 text-sm text-zinc-500"><T k="home.trending_desc" /></p>
-          <TrendingSection items={trending} />
-        </section>
+        <TrendingSection items={trending} />
+        <AiNews items={aiNews} />
 
-        {/* ── At a Glance ────────────────────────────────────────────────────── */}
-        <section className="border-t border-zinc-800 py-8">
+        {highlights.length > 0 && <section className="border-t border-zinc-800 py-8">
           {/* Section header */}
           <div className="mb-6 flex items-center justify-between">
             <div>
@@ -136,8 +121,7 @@ export default async function HomePage() {
 
           {/* Highlight cards — 2-col on md+, 1-col on mobile */}
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {highlights.length === 0 && <p className="text-sm text-zinc-500"><T k="home.no_weekly" /></p>}
-            {highlights.slice(0, 6).map((item, idx) => {
+            {highlights.map((item, idx) => {
               const isLead = idx === 0
               const summary = item.ai_summary?.trim() || item.description?.trim()
               const dateLabel = item.published_at ? formatRelativeDate(item.published_at) : null
@@ -214,7 +198,7 @@ export default async function HomePage() {
               <span className="transition-transform group-hover:translate-x-0.5">→</span>
             </Link>
           </div>
-        </section>
+        </section>}
 
         {/* ── Divider ────────────────────────────────────────────────────────── */}
         <hr className="border-zinc-800" />
@@ -222,27 +206,15 @@ export default async function HomePage() {
         {/* ── Sections ───────────────────────────────────────────────────────── */}
         <div className="space-y-16 py-14">
 
-          {/* 2. AI News & Research */}
-          <ItemSection
-            title={<T k="section.ai_news" />}
-            description={<T k="section.ai_news_desc" />}
-            items={aiNews}
-            columns={2}
-            viewAllHref="/search?collection=news"
-            emptyMessage={<T k="section.empty_news" />}
-          />
-
-          {/* 3. Latest High-Signal */}
-          <ItemSection
+          {latestSignal.length > 0 && <ItemSection
             title={<T k="section.latest" />}
             description={<T k="section.latest_desc" />}
             items={latestSignal}
             columns={2}
             viewAllHref="/search?sort=newest"
             emptyMessage={<T k="section.empty_latest" />}
-          />
+          />}
 
-          {/* 4. Agent & MCP Tools */}
           <ItemSection
             title={<T k="section.agent_tools" />}
             description={<T k="section.agent_tools_desc" />}

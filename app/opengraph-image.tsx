@@ -1,3 +1,4 @@
+import { RadarMark } from '@/components/RadarMark'
 import { ImageResponse } from 'next/og'
 
 export const alt = 'AgentRadar — AI tool discovery for developers'
@@ -25,18 +26,10 @@ export default function OpenGraphImage() {
         }}
       >
         <div style={{ alignItems: 'center', display: 'flex', fontSize: 26, fontWeight: 700 }}>
-          <span
-            style={{
-              background: '#10b981',
-              borderRadius: 999,
-              boxShadow: '0 0 18px rgba(16,185,129,0.65)',
-              display: 'flex',
-              height: 16,
-              marginRight: 18,
-              width: 16,
-            }}
-          />
-          AgentRadar
+          <RadarMark size={56} />
+          <span style={{ display: 'flex', marginLeft: 14, fontFamily: 'sans-serif', fontSize: 34, letterSpacing: '-1px' }}>
+            Agent<span style={{ color: '#70f6c4' }}>Radar</span>
+          </span>
           <span style={{ color: '#71717a', display: 'flex', fontSize: 20, marginLeft: 20 }}>
             Tools, context, and sources
           </span>
