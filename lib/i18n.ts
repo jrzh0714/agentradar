@@ -45,16 +45,16 @@ export const translations = {
     'home.ai_enriched_ranked': 'AI-enriched & ranked',
 
     // ── Homepage sections ──────────────────────────────────────────────────
-    'home.trending_now':      'Worth a look',
-    'home.trending_desc':     'More algorithmic recommendations from the collection. Placement does not establish recent momentum.',
-    'home.no_trending':       'No additional recommendations available.',
+    'home.trending_now':      'Trending on GitHub',
+    'home.trending_desc':     'Projects with 500–4,999 stars, ordered by average daily star gain between the dates shown.',
+    'home.no_trending':       'No recent star gains could be verified.',
     'home.this_week':         'Past seven days',
     'home.this_week_desc':    'Emerging tools and articles with recent publication or repository activity—not necessarily new launches.',
     'home.view_digest':       'View full weekly digest',
     'section.top_picks':      'Start here',
-    'section.top_picks_desc': 'Three algorithmic recommendations. Read a brief, then check the original source.',
+    'section.top_picks_desc': 'Emerging projects with recent activity and 500–4,999 GitHub stars.',
     'section.ai_news':        'AI News & Research',
-    'section.ai_news_desc':   'Model launches, research papers, and platform updates from blogs and HN.',
+    'section.ai_news_desc':   'Research, model releases and engineering updates from the past seven days. Headlines link to the original sources.',
     'section.latest':         'Latest High-Signal Updates',
     'section.latest_desc':    'Recently published items with strong AI/engineering relevance.',
     'section.agent_tools':    'Agent & MCP Tools',
@@ -63,7 +63,7 @@ export const translations = {
     // ── ItemSection ────────────────────────────────────────────────────────
     'section.empty_default':  'No items available yet.',
     'section.empty_top_picks':'Recommendations are not available yet. Try exploring the collection.',
-    'section.empty_news':     'No news or research items found.',
+    'section.empty_news':     'No qualifying stories in the past seven days.',
     'section.empty_latest':   'No recent items found.',
     'section.empty_agents':   'No agent or MCP tools found.',
 
@@ -184,16 +184,16 @@ export const translations = {
     'home.ai_enriched_ranked': 'AI 增强 & 智能排名',
 
     // ── Homepage sections ──────────────────────────────────────────────────
-    'home.trending_now':      '值得一看',
-    'home.trending_desc':     '从已有内容中选出的更多算法推荐，不代表近期热度增长。',
-    'home.no_trending':       '暂无更多推荐。',
+    'home.trending_now':      'GitHub 上升趋势',
+    'home.trending_desc':     '精选 500 至 4,999 星的项目，按所示日期间的日均新增星数排序。',
+    'home.no_trending':       '暂时无法确认近期星数增长。',
     'home.this_week':         '过去七天',
     'home.this_week_desc':    '近期发布或有仓库活动的新兴工具与文章，不一定是新项目。',
     'home.view_digest':       '查看完整周报',
     'section.top_picks':      '从这里开始',
-    'section.top_picks_desc': '三条算法推荐。先阅读简报，再核对原始来源。',
+    'section.top_picks_desc': '近期活跃、拥有 500 至 4,999 颗 GitHub 星标的新兴项目。',
     'section.ai_news':        'AI 新闻与研究',
-    'section.ai_news_desc':   '来自博客和 HN 的模型发布、研究论文和平台更新。',
+    'section.ai_news_desc':   '过去七天的研究成果、模型发布和工程动态。点击标题可查看原文。',
     'section.latest':         '最新高价值动态',
     'section.latest_desc':    '近期发布的具有强 AI / 工程相关性的内容。',
     'section.agent_tools':    'Agent 与 MCP 工具',
@@ -202,7 +202,7 @@ export const translations = {
     // ── ItemSection ────────────────────────────────────────────────────────
     'section.empty_default':   '暂无内容。',
     'section.empty_top_picks': '暂无推荐，您可以尝试探索已有内容。',
-    'section.empty_news':      '暂无新闻或研究内容。',
+    'section.empty_news':      '过去七天暂无符合条件的报道。',
     'section.empty_latest':    '暂无最新内容。',
     'section.empty_agents':    '暂无 Agent 或 MCP 工具。',
 

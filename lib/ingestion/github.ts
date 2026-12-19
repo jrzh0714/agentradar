@@ -38,14 +38,6 @@ interface QueryStats {
   accepted:            number
 }
 
-// ── Token ─────────────────────────────────────────────────────────────────────
-
-function getToken(): string {
-  const token = process.env.GITHUB_TOKEN
-  if (!token) throw new Error('Missing GITHUB_TOKEN')
-  return token
-}
-
 // ── Quality filter ─────────────────────────────────────────────────────────────
 
 // Build a Set for O(1) blocklist lookups
@@ -77,7 +69,7 @@ function toItemInsert(repo: GithubRepo): ItemInsert {
     description:   repo.description ?? undefined,
     // Keep the full GitHub API payload — includes fork, archived, created_at
     // for auditability and future filtering without re-fetching.
-    raw_data:      repo as unknown as Record<string, unknown>,
+    raw_data:      { ...repo, stars_observed_at: new Date().toISOString() },
     // pushed_at = last commit date, best proxy for content freshness.
     // created_at is stored in raw_data only.
     published_at:  repo.pushed_at ?? undefined,
@@ -91,7 +83,7 @@ function toItemInsert(repo: GithubRepo): ItemInsert {
 
 async function fetchQuery(
   query: string,
-  token: string,
+  headers: Record<string, string>,
 ): Promise<{ items: ItemInsert[]; stats: QueryStats }> {
   const stats: QueryStats = {
     fetched: 0, blocklisted: 0, forksSkipped: 0, archivedSkipped: 0,
@@ -99,17 +91,19 @@ async function fetchQuery(
   }
 
   const url = new URL(GITHUB_API)
-  url.searchParams.set('q', query)
+  url.searchParams.set('q', query + ' is:public')
   url.searchParams.set('sort', 'updated')
   url.searchParams.set('order', 'desc')
   url.searchParams.set('per_page', String(GITHUB_RESULTS_PER_QUERY))
 
-  const res = await fetch(url.toString(), {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/vnd.github.v3+json',
-    },
-  })
+  let res = await fetch(url.toString(), { headers })
+  // All searches target public repositories. Stop sending a rejected token
+  // for this run and respect the lower public search quota.
+  if (res.status === 401 && headers.Authorization) {
+    console.warn('GitHub token rejected. Continuing with public repository search.')
+    delete headers.Authorization
+    res = await fetch(url.toString(), { headers })
+  }
 
   if (!res.ok) {
     const text = await res.text().catch(() => '')
@@ -151,7 +145,8 @@ async function fetchQuery(
  * Adds a 1-second delay between queries to respect rate limits.
  */
 export async function fetchGithubItems(): Promise<ItemInsert[]> {
-  const token = getToken()
+  const headers: Record<string, string> = { Accept: 'application/vnd.github+json' }
+  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
   const seen  = new Set<string>()
   const all:  ItemInsert[] = []
 
@@ -164,7 +159,7 @@ export async function fetchGithubItems(): Promise<ItemInsert[]> {
   for (const query of GITHUB_QUERIES) {
     console.log(`  → query: "${query}"`)
     try {
-      const { items, stats } = await fetchQuery(query, token)
+      const { items, stats } = await fetchQuery(query, headers)
 
       // Merge stats
       totals.fetched          += stats.fetched

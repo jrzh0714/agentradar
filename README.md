@@ -37,7 +37,7 @@ AgentRadar's goal is to give AI developers and engineers a daily pulse on what's
 
 ## How it works
 
-AgentRadar continuously ingests items from GitHub, Hacker News, and technical blogs, uses an LLM to classify and score each item, then ranks the full corpus with a weighted formula. The result is a ranked feed, a trending section, a keyword search interface, per-item detail pages, and a weekly digest — all ISR-cached from Supabase data, updated daily, with no manual curation.
+AgentRadar ingests items from GitHub, Hacker News, and technical blogs each day. An LLM classifies and scores items in batches. The homepage features a daily guide to one emerging project.
 
 ---
 
@@ -46,8 +46,9 @@ AgentRadar continuously ingests items from GitHub, Hacker News, and technical bl
 - **Multi-source ingestion** — GitHub Search API, Hacker News Algolia API, and RSS feeds from curated technical blogs
 - **AI enrichment** — each item is summarized, categorized, tagged, scored for relevance, and assessed for maturity by an LLM (OpenAI or Anthropic, configurable)
 - **Composite ranking** — a five-signal weighted formula ranks all enriched items, with an aggressive low-relevance penalty
-- **Trending detection** — score-delta system flags fast-rising items across all sources; displayed as a dedicated "Trending Now" section on the homepage
-- **Homepage** — four curated sections (Top Picks, AI News, Latest High-Signal, Agent & MCP Tools) with cross-section deduplication, plus a "This Week" highlight grid
+- **Project spotlight** showcases an emerging tool with a bilingual explanation, workflow diagram, three-step exercise and dated growth chart. The [daily refresh](#daily-project-spotlight) chooses and publishes each guide.
+- **Trending on GitHub** checks up to 12 recently active projects against public GitHub counts cached for 12 hours. It shows up to five projects with 500–4,999 stars that gained at least five stars over 2–14 days, sorted by average daily gain. The separate ranking signal on item cards tracks changes in AgentRadar scores.
+- **AI News & Research** shows articles published and first indexed within seven days, with at most two per publisher. Technical RSS headlines can link directly to the publisher while awaiting a brief. Up to one third of the existing daily enrichment slots prioritize those stories.
 - **Search** — keyword search with URL-persisted filters: source, category, maturity, minimum relevance threshold (≥5–9/10), date range (1d / 7d / 30d / 90d), and five sort modes (ranking, newest, relevance, stars, most discussed). Active filter chips show what's applied and support one-click removal.
 - **Item detail pages** — full AI briefing, classification panel, and contextually related items
 - **Weekly digest** — six editorial sections surfacing the best items per category, with a table of contents and AI-written section summaries
@@ -387,12 +388,21 @@ AgentRadar includes a protected API route that runs the full pipeline on a sched
 Vercel Cron calls `GET /api/refresh/daily` at **08:00 UTC every day**. The route:
 1. Ingests from GitHub, HN, and RSS concurrently
 2. Fixes blank or placeholder titles
-3. Conservatively estimates enrichment retries, reclassification, translation,
+3. Estimates the spotlight, enrichment retries, reclassification, translation
    and digest summaries, then aborts before paid AI work if the total exceeds
    `MAX_DAILY_AI_COST_USD`
-4. Enriches up to `DAILY_ENRICH_LIMIT` new items (default: 30; hard cap: 50)
+4. Publishes the daily spotlight and enriches up to `DAILY_ENRICH_LIMIT` new items (default 30, hard cap 50)
 5. Reclassifies, ranks, updates trends, translates, and generates digest summaries
 6. Returns a structured run summary and records it for `/status`
+
+### Daily project spotlight
+
+The existing 08:00 UTC job runs `lib/workflows/spotlight.ts` under the pipeline lease. No additional scheduler, image API or database migration is needed.
+
+- **Selection** uses the same 500–4,999 star range and minimum gain of five stars as Trending. It also requires at least ten forks, positive net fork growth, setup documentation and no appearance in the previous 30 UTC days. Known established products and repositories classified as production-ready are excluded.
+- **Ranking** uses `log1p(stars gained per day) + 0.6 × log1p(forks gained per day)`. The importer preserves paired observations in `raw_data.growth_samples` for up to 14 days. The comparison prefers a seven-day interval and requires at least two days. Forks indicate developer interest and can include experiments.
+- **Generation** reads up to four shortlisted READMEs and makes at most one bounded model request for English and Chinese copy. The UI draws the workflow and growth chart as SVG. Only a supported install command quoted in the README with a matching package name can get a copy button. AgentRadar never runs the commands.
+- **Publication** inserts one validated edition per UTC date into the existing `digests` table. The refresh response reports `spotlight` as `ai`, `readme`, `already-published`, `no-candidate`, `failed` or `skipped`. A provider error or invalid output uses a category-based exercise with the original description when a translation is missing. With no eligible project, the page keeps the previous dated edition. Kordoc is the built-in example when no saved guide is available.
 
 ### Setup
 
@@ -426,7 +436,7 @@ configured per-item rate and your OpenAI Platform balance before release. Reduce
 
 - **HN corpus depth** — HN ingestion pulls recent AI-relevant stories filtered by minimum points. Corpus depth grows over time as the daily cron accumulates runs.
 - **AI quota is account-wide** — eligible shared OpenAI traffic receives complimentary daily tokens, but overages are billed normally and another project can consume the same allowance. The dollar preflight remains enabled as a backstop.
-- **Star count lag** — GitHub `github_stars` is captured at ingestion time and not refreshed unless the item is re-ingested.
+- **Star count lag** — Trending and Spotlight compare dated observations with GitHub counts cached for up to 12 hours. A published guide keeps its original figures.
 - **Category quality** — the AI categorizes items from a fixed 13-value enum. Some items are miscategorized (e.g., a repo with an MCP server but primarily an AR framework landing in `AI Infrastructure`).
 - **No authentication** — all data is public read-only. No user accounts, saved searches, or personalization.
 - **Digest email is disabled by default** — `WAITLIST_ENABLED=false` hides the form and makes the signup API fail closed. Keep collection and delivery off until double opt-in, unsubscribe handling, retention, deletion, abuse controls, and a reviewed privacy contact are in place.

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { RadarMark } from '@/components/RadarMark'
 import { LanguageToggle } from '@/components/LanguageToggle'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { TranslatedText } from '@/components/TranslatedText'
@@ -14,19 +15,13 @@ const sections = [
 export function SiteHeader({ active }: { active?: Section }) {
   return (
     <header className="sticky top-0 z-50 border-b border-zinc-800/60 bg-zinc-950/90 backdrop-blur-xl">
-      <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-x-6 px-6 pt-3 md:grid-cols-[1fr_auto_1fr] md:py-3">
+      <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-x-3 px-4 pt-3 min-[360px]:gap-x-6 min-[360px]:px-6 md:grid-cols-[1fr_auto_1fr] md:py-3">
         <Link
           href="/"
-          className="group flex w-fit items-center gap-2.5 rounded-md py-1.5 font-mono text-sm font-bold tracking-tight text-zinc-100 transition-colors hover:text-indigo-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-400"
+          className="group flex w-fit items-center gap-2 rounded-md py-1 text-base font-bold tracking-[-0.045em] sm:text-lg text-zinc-100 transition-colors hover:text-indigo-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-400"
         >
-          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className="h-8 w-8 shrink-0 text-indigo-400">
-            <circle cx="16" cy="16" r="13" stroke="currentColor" strokeWidth="1.4" opacity="0.45" />
-            <circle cx="16" cy="16" r="8" stroke="currentColor" strokeWidth="1.4" opacity="0.55" />
-            <path d="M16 3v13l9-9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            <circle cx="16" cy="16" r="2.5" fill="currentColor" />
-            <circle cx="24" cy="21" r="2" fill="currentColor" />
-          </svg>
-          AgentRadar
+          <RadarMark />
+          <span>Agent<span className="text-emerald-700 dark:text-emerald-300">Radar</span></span>
         </Link>
 
         <nav aria-label="Main navigation" className="col-span-2 row-start-2 -mb-px flex justify-between gap-1 pt-2 md:col-span-1 md:col-start-2 md:row-start-1 md:gap-2 md:pt-0">

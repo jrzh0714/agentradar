@@ -7,6 +7,8 @@
  * (array-contains) operator for exact element matching; multi-word terms rely
  * on the text-column ilike matches instead.
  */
+import { NEWS_CATEGORIES, NEWS_MIN_RELEVANCE } from '@/lib/product/discovery'
+import { recentWindow } from '@/lib/product/content-policy'
 import { createServerClient } from '@/lib/supabase/server'
 import type { HomepageItem } from '@/lib/db/homepage'
 
@@ -115,9 +117,12 @@ export async function searchItems(
     // Match the full homepage sections rather than narrowing View all to a
     // single category that excludes most of the section's candidates.
     if (collection === 'news') {
+      const window = recentWindow()
       sb = sb.in('source', ['rss', 'hackernews'])
-        .in('ai_category', ['Research', 'Product Updates', 'AI Infrastructure', 'LLM Frameworks', 'Open Source Models'])
-        .gte('ai_relevance_score', 0.6)
+        .in('ai_category', NEWS_CATEGORIES)
+        .gte('ai_relevance_score', NEWS_MIN_RELEVANCE)
+        .gte('published_at', window.since).lte('published_at', window.until)
+        .gte('created_at', window.since)
     } else if (collection === 'agents') {
       sb = sb.in('ai_category', ['AI Agents', 'MCP / Tool Use', 'Code Agents', 'Workflow Automation'])
         .gte('ai_relevance_score', 0.6)

@@ -78,6 +78,7 @@ export interface CostEstimate {
     reclassificationUsd: number
     translationUsd: number
     digestSummariesUsd: number
+    spotlightUsd: number
   }
   assumptions: {
     reclassificationItems: number
@@ -103,6 +104,8 @@ export function computeCostEstimate(
     enrichmentUsd: roundUpUsd(willProcess * rates.enrichmentItemUsd),
     reclassificationUsd: roundUpUsd(MAX_RECLASSIFICATION_ITEMS * rates.enrichmentItemUsd),
     translationUsd: roundUpUsd(MAX_TRANSLATION_ITEMS * rates.translationItemUsd),
+    // One bounded README prompt and a bilingual guide, with SDK retries disabled.
+    spotlightUsd: roundUpUsd(4 * rates.enrichmentItemUsd),
     digestSummariesUsd: roundUpUsd(MAX_DIGEST_SUMMARIES * rates.digestSummaryUsd),
   }
   const estimatedUsd = Object.values(breakdown)

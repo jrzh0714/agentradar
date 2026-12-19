@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 310" fill="none">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#cacdf8"/>
+    </linearGradient>
+    <linearGradient id="tile" x1=".1" y1=".9" x2=".9" y2="0">
+      <stop stop-color="#4e46ea"/><stop offset=".54" stop-color="#8071fc"/><stop offset="1" stop-color="#d5bdff"/>
+    </linearGradient>
+    <linearGradient id="side">
+      <stop stop-color="#9586ff"/><stop offset=".04" stop-color="#6557e8"/>
+      <stop offset=".47" stop-color="#5345d9"/><stop offset=".51" stop-color="#b3a1ff"/>
+      <stop offset=".55" stop-color="#432ead"/><stop offset=".95" stop-color="#4938c4"/><stop offset="1" stop-color="#a698ff"/>
+    </linearGradient>
+    <linearGradient id="base">
+      <stop stop-color="#b0a2ff" stop-opacity=".45"/><stop offset=".55" stop-color="#5146de" stop-opacity=".22"/><stop offset="1" stop-color="#ad99ff" stop-opacity=".48"/>
+    </linearGradient>
+    <linearGradient id="trace">
+      <stop stop-color="#908bff"/><stop offset=".48" stop-color="#ded9ff"/><stop offset="1" stop-color="#8774ff"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#8670ff" stop-opacity=".85"/><stop offset=".5" stop-color="#6351ff" stop-opacity=".29"/><stop offset="1" stop-color="#6244fe" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <path id="slab" d="M-90 -7 -13 -49Q0 -56 13 -49L90 -7Q103 0 90 7L13 49Q0 56 -13 49L-90 7Q-103 0 -90 -7Z"/>
+    <path id="edge" d="M-96.5 0V12Q-96.5 15.5 -90 19L-13 61Q0 68 13 61L90 19Q96.5 15.5 96.5 12V0"/>
+    <g id="layer" stroke="#b6adff" stroke-width=".9">
+      <use href="#edge" fill="url(#base)"/><use href="#slab" fill="url(#base)"/>
+    </g>
+    <g id="file">
+      <path d="M7 0H34L50 16V57Q50 64 43 64H7Q0 64 0 57V7Q0 0 7 0" fill="url(#paper)" stroke="#fff"/>
+      <path d="M34 0V11Q34 16 39 16H50" fill="#9096c9"/>
+      <path d="M10 17H24M10 25H37M10 33H31" stroke="#868fc2" stroke-width="2.8" stroke-linecap="round"/>
+      <rect x="-8" y="40" width="46" height="20" rx="4" fill="currentColor"/>
+    </g>
+    <path id="spark" d="M0 -10Q1 -1 9 0Q1 1 0 10Q-1 1 -9 0Q-1 -1 0 -10" fill="#e0daff"/>
+    <g id="pulse">
+      <circle r="7" fill="#8777ff" filter="url(#blur)"/>
+      <circle r="3.3" fill="white" stroke="#bdb6ff"/>
+    </g>
+    <g id="routes" stroke="url(#trace)" stroke-width="1.6">
+      <path d="M100 57H141C195 57 153 145 222 145M99 155H217M100 253H141C195 253 153 165 222 165M344 155H456"/>
+    </g>
+  </defs>
+  <ellipse cx="276" cy="155" rx="270" ry="155" fill="url(#halo)"/>
+  <g stroke="#a79eff" stroke-opacity=".26" stroke-dasharray="3 5">
+    <path d="M127 88 419 247M127 222 419 63M182 18 522 203M182 292 522 107"/>
+  </g>
+  <use href="#routes" filter="url(#blur)"/><use href="#routes"/>
+  <use href="#pulse" x="160" y="65"/><use href="#pulse" x="137" y="155"/>
+  <use href="#pulse" x="167" y="234"/><use href="#pulse" x="405" y="155"/>
+  <path d="m431 150 6 5-6 5" stroke="#d3ceff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-family="Arial, sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="white">
+    <g transform="translate(55 25)">
+      <use href="#file" color="#dc405e"/><text x="15" y="54">PDF</text>
+    </g>
+    <g transform="translate(55 123)">
+      <use href="#file" color="#3568de"/><text x="15" y="54">DOCX</text>
+    </g>
+    <g transform="translate(55 221)">
+      <use href="#file" color="#088465"/><text x="15" y="54">XLSX</text>
+    </g>
+  </g>
+  <g transform="translate(273 122)">
+    <use href="#layer" y="59" opacity=".65"/>
+    <use href="#layer" y="31"/>
+    <use href="#slab" y="16" fill="#6953ff" filter="url(#blur)"/>
+    <use href="#edge" fill="url(#side)" stroke="#b5a6ff" stroke-width="1.1"/>
+    <use href="#slab" fill="url(#tile)" stroke="#e4dfff" stroke-width="1.8"/>
+    <g transform="matrix(1 .545 -1 .545 0 0)" fill="white">
+      <path d="M-34 17V-17H-24L-14 -2 -4 -17H6V17H-4V-2L-14 12 -24 -2V17Z"/>
+      <path d="M16 -17H27V1H36L21.5 17 7 1H16Z"/>
+    </g>
+  </g>
+  <g transform="translate(451 102)">
+    <path d="M10 0H56L82 26V95Q82 105 72 105H10Q0 105 0 95V10Q0 0 10 0" fill="url(#paper)" stroke="white" stroke-width="1.4"/>
+    <path d="M56 0V18Q56 26 64 26H82" fill="#a49be5"/>
+    <path d="M15 24H38M15 40H67M15 50H56M15 60H63" stroke="#9389cd" stroke-width="4" stroke-linecap="round"/>
+    <rect x="-9" y="72" width="60" height="27" rx="6" fill="#6652d7"/>
+    <text x="21" y="92" fill="white" text-anchor="middle" font-family="monospace" font-size="20" font-weight="bold">.md</text>
+  </g>
+  <use href="#spark" x="348" y="62"/><use href="#spark" x="205" y="252"/>
+  <use href="#spark" transform="translate(436 81) scale(.55)"/><use href="#spark" transform="translate(501 235) scale(.67)"/>
+  <use href="#spark" transform="translate(222 48) scale(.6)"/>
+</svg>

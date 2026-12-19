@@ -57,10 +57,13 @@ describe('search pagination and collections', () => {
     const params = db.requests[0].searchParams
     assert.equal(params.get('source'), 'in.(rss,hackernews)')
     const categories = params.get('ai_category') ?? ''
-    for (const category of ['Research', 'Product Updates', 'AI Infrastructure', 'LLM Frameworks', 'Open Source Models']) {
+    for (const category of ['Research', 'Product Updates', 'AI Infrastructure', 'LLM Frameworks', 'Open Source Models', 'AI Agents', 'Code Agents']) {
       assert.ok(categories.includes(category), category)
     }
-    assert.ok(params.getAll('ai_relevance_score').includes('gte.0.6'))
+    assert.ok(params.getAll('ai_relevance_score').includes('gte.0.7'))
+    const [start, end] = params.getAll('published_at')
+    assert.equal(params.get('created_at'), start)
+    assert.equal(Date.parse(end.slice(4)) - Date.parse(start.slice(4)), 7 * 86_400_000)
   })
 
   it('agents collection retains MCP, coding agents, and automation candidates', async () => {

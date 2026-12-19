@@ -46,6 +46,7 @@ export interface AiCallOptions {
   systemPrompt: string
   userMessage: string
   maxTokens?: number
+  requestOptions?: { timeout: number; maxRetries: number }
 }
 
 // ── Mock provider ─────────────────────────────────────────────────────────────
@@ -126,7 +127,7 @@ async function callAnthropic(options: AiCallOptions): Promise<string> {
       max_tokens: options.maxTokens ?? 1024,
       system: options.systemPrompt,
       messages: [{ role: 'user', content: options.userMessage }],
-    })
+    }, options.requestOptions)
     const block = response.content[0]
     if (block.type !== 'text') throw new Error('Unexpected non-text response from Anthropic')
     return block.text
@@ -180,7 +181,7 @@ async function callOpenAI(options: AiCallOptions): Promise<string> {
         { role: 'system', content: options.systemPrompt },
         { role: 'user', content: options.userMessage },
       ],
-    })
+    }, options.requestOptions)
     const content = response.choices[0]?.message?.content
     if (!content) throw new Error('Empty response from OpenAI')
     return content
